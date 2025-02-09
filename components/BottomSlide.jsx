@@ -18,7 +18,10 @@ const BottomSlide = ({volunteerCode,setVolunteerCode}) => {
             <IoIosArrowDropup/>
         </span>
       </div>
-      <input type="text" placeholder="Enter Volunteer Code" value={volunteerCode} onChange={(e)=>{setVolunteerCode(e.target.value)}} className="mt-5 text-2xl bg-transparent outline-none border-b border-black w-full"/>
+      <div className="w-full flex items-baseline justify-between">
+        <label htmlFor="vlc" className="text-lg font-bold">Volunteer Code - </label>
+        <input name="vlc" type="text" placeholder="Enter Volunteer Code" value={volunteerCode} onChange={(e)=>{setVolunteerCode(e.target.value)}} className="mt-5 text-lg bg-transparent outline-none border-b border-black w-[60%]"/>
+      </div>
     </div>
   )
 }

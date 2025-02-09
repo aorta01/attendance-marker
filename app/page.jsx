@@ -17,6 +17,10 @@ export default function Home() {
   const [key, setKey] = useState(0);
   const [loading,setLoading] = useState(false);
   const getData = async () => {
+    if(volunteerCode===""){
+      toast.error("No Volunteer Code Found!");
+      return
+    }
     setLoading(true);
     const result = await getDeliverables(kfid);
     if(result.status===true){
@@ -39,11 +43,11 @@ export default function Home() {
         <Scanner onScan={(result) => scanAction(result)} key={key}/>
       </div>
       {kfid && <span className='text-lg text-black p-4 rounded-xl bg-gray-400 my-5 flex items-center gap-1'><MdPerson4 className='text-2xl'/>KFID : {kfid}</span>}
-      {kfid && !loading && <button className='bg-black text-white rounded-xl px-4 py-2 text-xl outline-none w-full flex items-center gap-4 justify-center' onClick={getData}>Get Deliverables <FaArrowRightLong className='text-2xl'/></button>}
-      {loading && <CgSpinner className='animate-spin text-2xl'/>}
+      {kfid && !loading && <button className='bg-black text-white rounded-xl px-4 py-2 text-xl outline-none w-full flex items-center gap-4 justify-center h-[50px]' onClick={getData}>Get Deliverables <FaArrowRightLong className='text-2xl'/></button>}
+      {loading && <span className='w-full bg-black text-white p-3 rounded-xl flex items-center justify-center h-[50px]'><CgSpinner className='animate-spin text-2xl'/></span>}
       <Deliverables deliverables={deliverables} kfid={kfid} volunteerCode={volunteerCode}/>
-      {deliverables?.length === 0 && <span>
-        ALL ITEMS DELIVERED ALREADY
+      {deliverables?.length === 0 && <span className='mt-5 font-bold p-2 bg-gray-300 rounded-xl'>
+        ALL ITEMS ALREADY DELIVERED !
       </span>}
       <BottomSlide volunteerCode={volunteerCode} setVolunteerCode={setVolunteerCode}/>
     </main>
