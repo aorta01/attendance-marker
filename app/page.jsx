@@ -1,37 +1,29 @@
 'use client'
-import { getDeliverables } from '@/actions/getDeliverables';
-import BottomSlide from '@/components/BottomSlide';
-import Deliverables from '@/components/Deliverables';
+import { markAttendance } from '@/actions/markAttendance';
 import TopBar from '@/components/TopBar';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { CgSpinner } from "react-icons/cg";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { MdPerson4 } from "react-icons/md";
 
 export default function Home() {
-  const [deliverables,setDeliverable] = useState();
-  const [volunteerCode,setVolunteerCode] = useState("");
-  const [kfid,setKfid] = useState(null);
-  const [key, setKey] = useState(0);
+  const [data,setData] = useState(null);
   const [loading,setLoading] = useState(false);
+  const [key,setKey] = useState(0);
   const getData = async () => {
-    if(volunteerCode===""){
-      toast.error("No Volunteer Code Found!");
-      return
-    }
     setLoading(true);
-    const result = await getDeliverables(kfid);
-    if(result.status===true){
-      setDeliverable(result.deliverables);
+    const result = await markAttendance(data);
+    if(result.status === 200){
+      toast.success("Marked Attendance");
+      setData(null);
     }else{
-      toast.error(result.message);
+      toast.error("Cannot Mark Attendance !");
     }
     setLoading(false);
   }
   const scanAction = (result) => {
-    setKfid(result[0].rawValue);
+    setData(result[0].rawValue);
     setTimeout(() => setKey((prev) => prev + 1), 1000);
   }
   return (
@@ -42,14 +34,19 @@ export default function Home() {
       <div className='flex items-center justify-center h-[300px] w-[300px] mt-20'>
         <Scanner onScan={(result) => scanAction(result)} key={key}/>
       </div>
-      {kfid && <span className='text-lg text-black p-4 rounded-xl bg-gray-400 my-5 flex items-center gap-1'><MdPerson4 className='text-2xl'/>KFID : {kfid}</span>}
-      {kfid && !loading && <button className='bg-black text-white rounded-xl px-4 py-2 text-xl outline-none w-full flex items-center gap-4 justify-center h-[50px]' onClick={getData}>Get Deliverables <FaArrowRightLong className='text-2xl'/></button>}
-      {loading && <span className='w-full bg-black text-white p-3 rounded-xl flex items-center justify-center h-[50px]'><CgSpinner className='animate-spin text-2xl'/></span>}
-      <Deliverables deliverables={deliverables} kfid={kfid} volunteerCode={volunteerCode}/>
-      {deliverables?.length === 0 && <span className='mt-5 font-bold p-2 bg-gray-300 rounded-xl'>
-        ALL ITEMS ALREADY DELIVERED !
-      </span>}
-      <BottomSlide volunteerCode={volunteerCode} setVolunteerCode={setVolunteerCode}/>
+
+      {data && 
+      <div className='w-[80%] flex flex-col items-start justify-start rounded-xl bg-slate-300 p-5 my-10'>
+        <span>Name - <span className='font-bold'>{JSON.parse(data).name}</span></span>
+        <span>Department - <span className='font-bold'>{JSON.parse(data).dept}</span></span>
+        <span>Emp ID - <span className='font-bold'>{JSON.parse(data).id}</span></span>
+        <span>Position - <span className='font-bold'>{JSON.parse(data).position}</span></span>
+      </div>
+      }
+
+      {data && !loading && <button className='bg-black text-white rounded-xl px-4 py-2 text-xl outline-none w-[80%] flex items-center gap-4 justify-center h-[50px]' onClick={getData}>Mark Attendance <FaArrowRightLong className='text-2xl'/></button>}
+      
+      {loading && <span className='w-[80%] bg-black text-white p-3 rounded-xl flex items-center justify-center h-[50px]'><CgSpinner className='animate-spin text-2xl'/></span>}
     </main>
   );
 }

@@ -12,8 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Fest Scanner",
-  description: "",
+  title: "Aorta Attendence Marker",
+  description: "This is a Scanner to Mark Attendance for Aorta Employees",
 };
 
 export default function RootLayout({ children }) {
